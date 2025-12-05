@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang='id'>
+<head>
+<meta charset='UTF-8'>
+<title>RM Damayanti - Menu Lengkap (+/-)</title>
+<style>
+body { font-family: Arial; background:#f8f3e8; padding:20px; }
+h1 { text-align:center; color:#b44; }
+.category { background:#fff; padding:15px; margin:15px 0; border-radius:12px; box-shadow:0 2px 6px #0002; }
+.item { display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px solid #eee; }
+.qtybtn { padding:4px 10px; font-size:16px; }
+#cart { background:#fff; padding:15px; border-radius:12px; margin-top:20px; }
+input { padding:8px; width:95%; margin-bottom:10px; }
+</style>
+</head>
+<body>
+
+<h1>RM DAMAYANTI — Menu Lengkap</h1>
+
+<div id="menu"></div>
+
+<div id="cart">
+<h2>Keranjang</h2>
+<ul id="cartList"></ul>
+<p><b>Total: Rp <span id="total">0</span></b></p>
+
+<input id="nama" placeholder="Nama Pemesan" pattern="[A-Za-z ]+" required>
+<input id="kamar" placeholder="Nomor Kamar" pattern="[0-9]+" required>
+
+<button onclick="sendWA()" class="qtybtn">Kirim Pesanan</button>
+</div>
+
+<script>
+const tujuan = "+6285746555563";
+
+const menu = {
+"Ayam": {"Ayam Goreng":20000,"Ayam Bakar":22000,"Ayam Betutu":25000},
+"Gurami": {"Gurami Goreng":35000,"Gurami Bakar":37000},
+"Jawa": {"Rawon":18000,"Soto Ayam":15000},
+"Cumi": {"Cumi Goreng Tepung":30000,"Cumi Saus Padang":32000},
+"Udang": {"Udang Goreng":28000,"Udang Saus Tiram":30000},
+"Soup": {"Soup Ayam":15000,"Soup Ikan":17000},
+"Chinese Food": {"Capcay":20000,"Fuyunghai":22000},
+"Jus": {"Jus Alpukat":12000,"Jus Jeruk":10000},
+"Minuman Panas/Dingin": {"Teh Panas":5000,"Teh Dingin":6000,"Kopi":7000}
+};
+
+let cart = {};
+
+function changeQty(item, price, delta){
+  if(!cart[item]) cart[item] = {qty:0, price:price};
+  cart[item].qty += delta;
+  if(cart[item].qty < 0) cart[item].qty = 0;
+  updateCart();
+}
+
+function updateCart(){
+  const list = document.getElementById("cartList");
+  list.innerHTML = "";
+  let total = 0;
+
+  for(let item in cart){
+    if(cart[item].qty > 0){
+      let subtotal = cart[item].qty * cart[item].price;
+      total += subtotal;
+      list.innerHTML += `<li>${item} x ${cart[item].qty} = Rp ${subtotal}</li>`;
+    }
+  }
+
+  document.getElementById("total").innerText = total;
+}
+
+function sendWA(){
+  let nama = document.getElementById("nama").value.trim();
+  let kamar = document.getElementById("kamar").value.trim();
+
+  if(!nama.match(/^[A-Za-z ]+$/)){
+    alert("Nama hanya boleh huruf.");
+    return;
+  }
+  if(!kamar.match(/^[0-9]+$/)){
+    alert("Nomor kamar hanya boleh angka.");
+    return;
+  }
+
+  let text = "";
+  for(let item in cart){
+    if(cart[item].qty > 0){
+      text += `${item} x ${cart[item].qty} = Rp ${cart[item].qty * cart[item].price}\n`;
+    }
+  }
+
+  let total = document.getElementById("total").innerText;
+
+  let msg = `Pesanan dari tamu:\nNama: ${nama}\nKamar: ${kamar}\n\n${text}\nTotal: Rp ${total}`;
+  window.location.href = "https://wa.me/" + tujuan + "?text=" + encodeURIComponent(msg);
+}
+
+let out = "";
+for(let cat in menu){
+  out += `<div class='category'><h2>${cat}</h2>`;
+  for(let item in menu[cat]){
+    let price = menu[cat][item];
+    out += `
+    <div class='item'>
+      <span>${item} — Rp ${price}</span>
+      <div>
+        <button class="qtybtn" onclick="changeQty('${item}',${price},-1)">−</button>
+        <button class="qtybtn" onclick="changeQty('${item}',${price},1)">+</button>
+      </div>
+    </div>`;
+  }
+  out += "</div>";
+}
+document.getElementById("menu").innerHTML = out;
+</script>
+
+</body>
+</html>
